@@ -1,0 +1,211 @@
+#ui-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10; 
+    pointer-events: none; /* Essential: keeps the 3D scene interactive */
+}
+
+#content-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* Changed to display: none by default to hide it initially */
+    display: none; 
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;    
+    color: white;
+    text-align: center;
+    /* Keep pointer-events none here so the container itself doesn't block clicks */
+    pointer-events: none;    
+}
+
+#back-button {
+    pointer-events: auto;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-family: 'hack', monospace;
+    background: transparent;
+    border: 1px solid white;
+    color: white;
+    padding: 5px 15px;
+    transition: background 0.2s;
+}
+
+#back-button:hover {
+    background: white;
+    color: black;
+}
+
+#page-content {
+    #page-content {
+    max-width: 600px;
+    pointer-events: auto;
+    font-family: 'hack', monospace;
+    
+    /* THE MARGIN LINE */
+    border-left: 2px solid white; /* The white line */
+    padding-left: 30px;           /* Gap between the line and your text */
+    margin-left: 0;               /* Resets any accidental centering */
+}
+}
+
+#portfolio-nav {
+    position: absolute;
+    bottom: 100px;
+    left: 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    pointer-events: auto; /* Ensures links are clickable */
+}
+
+#page-content {
+    max-width: 600px;
+    pointer-events: auto;
+    
+    /* 1. MATCH THE FONT */
+    font-family: 'hack', monospace; 
+    color: white;
+    text-align: left; /* Change to 'left' if you prefer */
+
+    /* 2. TEXT PLACEMENT (Vertical centering is handled by the parent flexbox) */
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Centers items horizontally within the 600px width */
+}
+
+#page-content p {
+    font-size: 1.1rem;
+    line-height: 2;    /* Line spacing within a paragraph */
+    margin-bottom: 15px; /* Gap between separate paragraphs */
+    color: #cccccc;      /* Making body text slightly dimmer than headings */
+    padding: 0;
+}
+
+.nav-item {
+    font-family: 'hack', monospace;
+    color: white;
+    text-decoration: none;
+    font-size: 1.1rem;
+    text-transform: capitalize;
+    transition: color 0.2s ease;
+}
+
+.nav-item:hover {
+    color: #ffaa00;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1; 
+}
+@font-face {
+    font-family: 'hack';
+    src: url('/fonts/Hack-Regular.ttf') format('truetype'); 
+    font-weight: normal;
+    font-style: normal;
+}
+
+:root {
+    --text-h: #ffffff;
+    --heading: 'hack', monospace;
+}
+
+body { 
+    margin: 0; 
+    overflow: hidden; 
+    background: #000; 
+    color: white; 
+}
+
+
+canvas { 
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100vw; 
+    height: 100vh; 
+    z-index: -1; 
+}
+@media (max-width: 1024px) {
+    h1 {
+        font-size: 36px;
+        margin: 20px 0;
+    }
+    h2 {
+        font-size: 20px;
+    }
+}
+#portfolio-bubbles {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50vw; /* Increased width to accommodate larger bubbles */
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.portfolio-bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: transparent; /* No fill color */
+  border: 2.5px solid rgba(255, 255, 255, 0.5); /* Crisp hollow outline */
+  backdrop-filter: blur(2px); /* Subtle glass distortion against the 3D scene */
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.08), inset 0 0 15px rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #ffffff;
+  font-family: 'hack', monospace;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform, width, height;
+}
+
+.portfolio-bubble:hover {
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 35px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(255, 255, 255, 0.08);
+}
+
+.portfolio-bubble span.title {
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.portfolio-bubble span.subtitle {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+.wip-notice {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  max-width: 240px;
+  background: #000000;
+  color: #ffffff;
+  font-family: 'Hack', monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 0.6rem 0.75rem;
+  z-index: 100;
+}

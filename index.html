@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <div id="portfolio-bubbles"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>wabung</title>
+  </head>
+  <body>
+    <div class="wip-notice">
+      This portfolio is still being updated. I swear the home router exists I just need to figure out what to actually do with it to make it an interesting project to document. 
+      I'll get to the smart lights system at some point probably maybe. Also the write ups are for reverse engineering problems I did but they take a while to make. 
+    </div>
+    <div id= "ui-layer">
+        <nav id="portfolio-nav">
+            <a href="about.html" class="nav-item">About</a>
+            <a href="write-ups.html" class="nav-item">Write-ups</a>
+            <a href="contact.html" class="nav-item">Contact</a>
+        </nav>
+
+        <div id="content-container" style="display: none;">
+            <button id="back-button">BACK</button>
+            <div id="page-content"></div>
+        </div>
+
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/ui.js"></script>
+  </body>
+</html>

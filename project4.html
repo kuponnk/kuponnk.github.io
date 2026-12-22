@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DASH Stream &amp; Live Diagnostics</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0 !important;
+      }
+
+      body {
+        background-color: #000000;
+        color: #ffffff;
+        font-family: "Hack", monospace;
+        font-size: 12px;
+        line-height: 1.4;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+        padding: 1.25rem;
+      }
+      .main-container {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 1.25rem;
+      }
+
+      .player-column {
+        flex: 0 0 430px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .box {
+        background: #000000;
+        border: 1px solid #ffffff;
+        padding: 0.85rem;
+      }
+
+      .box-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #aaaaaa;
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* URL Input Bar */
+      .url-form {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .url-input {
+        flex: 1;
+        background: #000000;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        font-family: "Hack", monospace;
+        font-size: 11px;
+        padding: 0.45rem 0.5rem;
+        outline: none;
+      }
+
+      .url-input:focus {
+        background: #111111;
+      }
+
+      .play-btn {
+        background: #ffffff;
+        border: 1px solid #ffffff;
+        color: #000000;
+        font-family: "Hack", monospace;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 0.45rem 0.75rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .play-btn:hover {
+        background: #000000;
+        color: #ffffff;
+      }
+      .samples-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-size: 11px;
+        color: #888888;
+      }
+
+      .sample-btn {
+        background: #000000;
+        border: 1px solid #666666;
+        color: #cccccc;
+        font-family: "Hack", monospace;
+        font-size: 10px;
+        padding: 0.25rem 0.45rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .sample-btn:hover,
+      .sample-btn.active {
+        border-color: #ffffff;
+        color: #ffffff;
+      }
+
+      .sample-dot {
+        width: 6px;
+        height: 6px;
+        background: #00ff00;
+        display: inline-block;
+      }
+
+      .error-banner {
+        display: none;
+        margin-top: 0.55rem;
+        padding: 0.4rem 0.5rem;
+        border: 1px solid #ffffff;
+        background: #1a1a1a;
+        color: #ffffff;
+        font-size: 11px;
+      }
+
+      /* Video Container */
+      .video-box {
+        padding: 0;
+        border: 1px solid #ffffff;
+        background: #000000;
+      }
+
+      video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #000000;
+        display: block;
+      }
+      .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .ctrl-btn {
+        flex: 1;
+        min-width: 56px;
+        background: #000000;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        font-family: "Hack", monospace;
+        font-size: 11px;
+        padding: 0.35rem 0.3rem;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .ctrl-btn:hover {
+        background: #222222;
+      }
+
+      .ctrl-btn.active {
+        background: #ffffff;
+        color: #000000;
+        font-weight: bold;
+      }
+      .diagnostics-column {
+        flex: 0 0 440px;
+        background: #000000;
+        border: 1px solid #ffffff;
+        padding: 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .diag-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #ffffff;
+        padding-bottom: 0.45rem;
+      }
+
+      .diag-header h2 {
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .status-pill {
+        border: 1px solid #00ff00;
+        color: #00ff00;
+        font-size: 10px;
+        font-weight: bold;
+        padding: 0.15rem 0.45rem;
+        text-transform: uppercase;
+      }
+
+      .status-pill.inactive {
+        border-color: #777777;
+        color: #aaaaaa;
+      }
+
+      /* 2x4 Telemetry Readout Grid */
+      .telemetry-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.55rem;
+      }
+
+      .stat-cell {
+        border: 1px solid #555555;
+        padding: 0.55rem 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #999999;
+      }
+
+      .stat-value {
+        font-size: 12px;
+        font-weight: bold;
+        color: #ffffff;
+        word-break: break-word;
+      }
+
+      .chart-box {
+        border: 1px solid #555555;
+        padding: 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10px;
+        text-transform: uppercase;
+        color: #aaaaaa;
+      }
+
+      .legend {
+        display: flex;
+        gap: 0.75rem;
+        font-size: 10px;
+      }
+
+      .legend span::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 2px;
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+
+      .leg-green::before {
+        background: #00ff00;
+      }
+
+      .leg-white::before {
+        background: #ffffff;
+      }
+
+      .chart-readout {
+        font-size: 11px;
+        color: #cccccc;
+      }
+
+      canvas.sparkline {
+        width: 100%;
+        height: 75px;
+        background: #000000;
+        border-top: 1px solid #333333;
+        display: block;
+      }
+      .notes-column {
+        flex: 1;
+        min-width: 240px;
+        max-width: 380px;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+
+      .floating-gallery {
+        position: fixed;
+        top: 2rem;
+        right: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2.25rem;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .float-img {
+        width: 240px;
+        height: auto;
+        max-height: 280px;
+        display: block;
+        border: 1px solid #ffffff;
+        background: #000000;
+        cursor: pointer;
+        pointer-events: auto;
+        animation: idleSway 6s ease-in-out infinite;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+      .float-img:nth-child(1) {
+        margin-right: 0;
+      }
+
+      .float-img:nth-child(2) {
+        margin-right: 90px;
+        animation-delay: -2s;
+        animation-duration: 7.5s;
+      }
+
+      .float-img:nth-child(3) {
+        margin-top: 25px;
+        margin-right: 35px;
+        animation-delay: -4s;
+        animation-duration: 6.8s;
+      }
+
+      .float-img:hover {
+        animation-play-state: paused;
+        transform: scale(1.12);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        z-index: 60;
+      }
+      .back-btn {
+        position: fixed;
+        bottom: 1.25rem;
+        left: 1.25rem;
+        background: #000000;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        z-index: 100;
+      }
+
+      .back-btn:hover {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      @keyframes idleSway {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1.5deg);
+        }
+      }
+
+      .lightbox-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        z-index: 1000;
+        padding: 2rem;
+        cursor: zoom-out;
+      }
+
+      .lightbox-overlay.open {
+        display: flex;
+      }
+
+      .lightbox-overlay img {
+        max-width: 85vw;
+        max-height: 85vh;
+        border: 1px solid #ffffff;
+        background: #000000;
+        cursor: default;
+      }
+      .lightbox-caption {
+      max-width: 85vw;
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Hack', monospace;
+      font-size: 12px;
+      padding: 0.5rem 0.85rem;
+      text-align: center;
+      cursor: default;
+    }
+
+      @media (max-width: 1200px) {
+        .floating-gallery {
+          display: none;
+        }
+      }
+
+      @media (max-width: 920px) {
+        .main-container {
+          flex-wrap: wrap;
+        }
+
+        .player-column,
+        .diagnostics-column {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="main-container">
+      <div class="player-column">
+        <div class="box">
+          <div class="box-title">
+            <span>DASH / MPD Stream URL (.mpd)</span>
+          </div>
+          <form id="streamForm" class="url-form">
+            <input
+              id="mpdInput"
+              class="url-input"
+              type="text"
+              required
+              value="https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+              placeholder="https://example.com/manifest.mpd or ./stream.mpd"
+            />
+            <button class="play-btn" type="submit">Play &amp; test</button>
+          </form>
+
+          <div class="samples-row">
+            <span>Samples:</span>
+            <button
+              type="button"
+              class="sample-btn active"
+              data-url="https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+            >
+              <span class="sample-dot"></span>Akamai VOD
+            </button>
+            <button
+              type="button"
+              class="sample-btn"
+              data-url="https://livesim.dashif.org/livesim/testpic_2s/Manifest.mpd"
+            >
+              <span class="sample-dot"></span>DASH-IF Live
+            </button>
+          </div>
+
+          <div id="errorBanner" class="error-banner"></div>
+        </div>
+
+        <div class="video-box">
+          <video id="videoPlayer" controls muted autoplay></video>
+        </div>
+
+        <div class="box">
+          <div class="box-title">
+            <span>Rendition / ABR Override</span>
+            <span id="abrModeLabel">AUTO ABR</span>
+          </div>
+          <div id="qualityButtons" class="btn-group">
+            <button class="ctrl-btn active" data-index="auto">Auto</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagnostics-column">
+        <div class="diag-header">
+          <h2>Live stream diagnostics</h2>
+          <span id="statusPill" class="status-pill inactive">INIT</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-cell">
+            <span class="stat-label">Stream</span>
+            <span id="streamTypeVal" class="stat-value">DASH &middot; --</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Resolution / FPS</span>
+            <span id="resFpsVal" class="stat-value">--</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Active Rendition / ABR</span>
+            <span id="renditionVal" class="stat-value">-- &middot; Auto</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Playback / Throughput</span>
+            <span id="bitrateRatioVal" class="stat-value">0.00 / 0.00 Mbps</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Buffer Health</span>
+            <span id="bufferVal" class="stat-value">0.0 s</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Video / Audio Codec</span>
+            <span id="codecVal" class="stat-value">-- / --</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Latency / Live Edge</span>
+            <span id="latencyVal" class="stat-value">0.0 s</span>
+          </div>
+
+          <div class="stat-cell">
+            <span class="stat-label">Dropped Frames / Stalls</span>
+            <span id="framesStallsVal" class="stat-value">0 / 0 &middot; 0 stalls</span>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <span>Bitrate (last 60 s)</span>
+            <div class="legend">
+              <span class="leg-white">Playback</span>
+              <span class="leg-green">Throughput</span>
+            </div>
+          </div>
+          <div id="bitrateGraphLabel" class="chart-readout">0.00 Mbps</div>
+          <canvas id="bitrateCanvas" class="sparkline" width="400" height="75"></canvas>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <span>Buffer Health (last 60 s)</span>
+            <div class="legend">
+              <span class="leg-green">Forward buffer</span>
+            </div>
+          </div>
+          <div id="bufferGraphLabel" class="chart-readout">0.0 s</div>
+          <canvas id="bufferCanvas" class="sparkline" width="400" height="75"></canvas>
+        </div>
+      </div>
+
+      <div class="notes-column">
+        <p>
+          This tool is a client-side MPEG-DASH live diagnostic tool built in HTML and
+          dash.js. It allows the user to load any .mpd URL and inspect in real time the
+          playback health, adaptive bitrate (ABR), buffer stability, etc. The floating 
+          images you see on the right are just to fill deadspace.
+        </p>
+        <p>
+           ABR or Adaptive Bitrate Streaming is a technique that works by detecting a 
+           users bandwith and device type, to in real time adjust the quality of the 
+           stream accordingly. 
+        </p>
+        <p>
+           Throughput is the estimate of how fast the users internet connection is 
+           downloading video segments from the server.
+        </p>
+        <p>
+           Bitrate (playback) is how much data the current stream actually needs per 
+           second. 
+        </p>
+        <p>
+           Buffer health shows how many seconds of downloaded video are sitting ready.
+           It's like the gray bar you see when you be watching Youtube. 
+        </p>
+        <p>
+           Latency is used to measure how many seconds behind the real time broadcast is.
+           It's used for live streams not VOD.
+        </p>
+        <p>
+           Dropped frames show the frames that the player downloaded successfully but 
+           the user's browser or device couldn't decode and display them fast enough. 
+        </p>
+      </div>
+    </div>
+
+    <div class="floating-gallery">
+      <img class="float-img" src="./images/theHi.jpg" alt="Scientists reveal the secret" />
+      <img class="float-img" src="./images/kozzi.jpg" alt="My buddy from highschool" />
+      <img class="float-img" src="./images/cressida.jpg" alt="Toyota Cressida" />
+    </div>
+
+    <div id="lightboxOverlay" class="lightbox-overlay">
+      <img id="lightboxImg" src="" alt="Expanded preview" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+
+    <script src="https://cdn.dashjs.org/latest/modern/umd/dash.all.min.js"></script>
+    <script>
+      (function () {
+        const video = document.getElementById("videoPlayer");
+        const player = dashjs.MediaPlayer().create();
+
+        player.updateSettings({
+          streaming: {
+            buffer: {
+              fastSwitchEnabled: true,
+              flushBufferAtTrackSwitch: true
+            }
+          }
+        });
+
+        const historyMax = 60;
+        let playbackHistory = [];
+        let throughputHistory = [];
+        let bufferHistory = [];
+        let stallCount = 0;
+        let isAutoAbr = true;
+
+        // DOM Elements
+        const streamForm = document.getElementById("streamForm");
+        const mpdInput = document.getElementById("mpdInput");
+        const errorBanner = document.getElementById("errorBanner");
+        const qualityButtons = document.getElementById("qualityButtons");
+        const elAbrMode = document.getElementById("abrModeLabel");
+        const elStatusPill = document.getElementById("statusPill");
+
+        const elStreamType = document.getElementById("streamTypeVal");
+        const elResFps = document.getElementById("resFpsVal");
+        const elRendition = document.getElementById("renditionVal");
+        const elBitrateRatio = document.getElementById("bitrateRatioVal");
+        const elBuffer = document.getElementById("bufferVal");
+        const elCodec = document.getElementById("codecVal");
+        const elLatency = document.getElementById("latencyVal");
+        const elFramesStalls = document.getElementById("framesStallsVal");
+
+        const elBitrateGraphLabel = document.getElementById("bitrateGraphLabel");
+        const elBufferGraphLabel = document.getElementById("bufferGraphLabel");
+        const bitrateCanvas = document.getElementById("bitrateCanvas");
+        const bufferCanvas = document.getElementById("bufferCanvas");
+        const bCtx = bitrateCanvas.getContext("2d");
+        const bufCtx = bufferCanvas.getContext("2d");
+
+        function loadStream(manifestUrl) {
+          errorBanner.style.display = "none";
+          playbackHistory = [];
+          throughputHistory = [];
+          bufferHistory = [];
+          stallCount = 0;
+          isAutoAbr = true;
+          elAbrMode.textContent = "AUTO ABR";
+          setPill("LOADING", false);
+
+          qualityButtons.innerHTML = '<button class="ctrl-btn active" data-index="auto">Auto</button>';
+
+          player.updateSettings({
+            streaming: { abr: { autoSwitchBitrate: { video: true } } }
+          });
+
+          player.attachSource(manifestUrl);
+        }
+
+        player.initialize(video, mpdInput.value, true);
+
+        // Form submission for custom .mpd URL or relative path
+        streamForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const targetUrl = mpdInput.value.trim();
+          if (!targetUrl) return;
+          document.querySelectorAll(".sample-btn").forEach((b) => b.classList.remove("active"));
+          loadStream(targetUrl);
+        });
+
+        // 1-Click Sample Stream Buttons
+        document.querySelectorAll(".sample-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".sample-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            mpdInput.value = btn.dataset.url;
+            loadStream(btn.dataset.url);
+          });
+        });
+
+        // Populate only Auto, 360p, 480p, and 1080p (sorted ascending)
+        player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
+          const isLive = player.isDynamic();
+          elStreamType.textContent = `DASH \u00B7 ${isLive ? "Live" : "VOD"}`;
+
+          const reps = player.getRepresentationsByType("video") || [];
+          const allowedHeights = new Set([360, 480, 1080]);
+          const selectedByHeight = new Map();
+
+          reps.forEach((rep, idx) => {
+            if (allowedHeights.has(rep.height)) {
+              const existing = selectedByHeight.get(rep.height);
+              if (!existing || rep.bandwidth > existing.rep.bandwidth) {
+                selectedByHeight.set(rep.height, { rep, idx });
+              }
+            }
+          });
+
+          // Fallback if a custom MPD doesn't contain 360/480/1080 specifically
+          if (selectedByHeight.size === 0) {
+            reps.slice(0, 3).forEach((rep, idx) => {
+              const key = rep.height || idx;
+              selectedByHeight.set(key, { rep, idx });
+            });
+          }
+
+          const sortedTracks = Array.from(selectedByHeight.values()).sort(
+            (a, b) => (a.rep.height || 0) - (b.rep.height || 0)
+          );
+
+          qualityButtons.innerHTML = '<button class="ctrl-btn active" data-index="auto">Auto</button>';
+          sortedTracks.forEach(({ rep, idx }) => {
+            const btn = document.createElement("button");
+            btn.className = "ctrl-btn";
+            btn.dataset.index = idx;
+            btn.textContent = rep.height ? `${rep.height}p` : `${Math.round(rep.bandwidth / 1000)}k`;
+            qualityButtons.appendChild(btn);
+          });
+        });
+
+        // Manual Rendition Switcher
+        qualityButtons.addEventListener("click", (e) => {
+          const btn = e.target.closest(".ctrl-btn");
+          if (!btn) return;
+
+          qualityButtons.querySelectorAll(".ctrl-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+
+          const choice = btn.dataset.index;
+          if (choice === "auto") {
+            isAutoAbr = true;
+            player.updateSettings({
+              streaming: { abr: { autoSwitchBitrate: { video: true } } }
+            });
+            elAbrMode.textContent = "AUTO ABR";
+          } else {
+            isAutoAbr = false;
+            player.updateSettings({
+              streaming: { abr: { autoSwitchBitrate: { video: false } } }
+            });
+            player.setRepresentationForTypeByIndex("video", Number(choice), true);
+            elAbrMode.textContent = `MANUAL (${btn.textContent})`;
+          }
+        });
+
+        // Manifest / Network Error Handling
+        player.on(dashjs.MediaPlayer.events.ERROR, (e) => {
+          const msg =
+            e && e.error && e.error.message
+              ? e.error.message
+              : "Failed to load MPD manifest (check CORS or URL).";
+          errorBanner.textContent = `[ERROR] ${msg}`;
+          errorBanner.style.display = "block";
+          setPill("ERROR", false);
+        });
+
+        // Video Element Codec / Media Error Handling
+        video.addEventListener("error", () => {
+          const err = video.error;
+          const reason =
+            err && err.code === 4
+              ? "Unsupported video codec or MIME type in this browser."
+              : "Video element playback error.";
+          errorBanner.textContent = `[MEDIA ERROR] ${reason}`;
+          errorBanner.style.display = "block";
+          setPill("ERROR", false);
+        });
+
+        function setPill(text, isHealthy) {
+          elStatusPill.textContent = text;
+          elStatusPill.classList.toggle("inactive", !isHealthy);
+        }
+
+        player.on(dashjs.MediaPlayer.events.PLAYBACK_PLAYING, () => setPill("PLAYING", true));
+        player.on(dashjs.MediaPlayer.events.PLAYBACK_PAUSED, () => setPill("PAUSED", false));
+        player.on(dashjs.MediaPlayer.events.PLAYBACK_WAITING, () => {
+          stallCount++;
+          setPill("BUFFERING", false);
+        });
+
+        // 1-second telemetry & 60s history update loop
+        setInterval(() => {
+          const dashMetrics = player.getDashMetrics();
+          if (!dashMetrics) return;
+
+          const vRep = player.getCurrentRepresentationForType("video");
+          const aRep = player.getCurrentRepresentationForType("audio");
+
+          const playbackMbps = vRep ? vRep.bandwidth / 1_000_000 : 0;
+          const rawThroughputKbps = Math.min(player.getAverageThroughput("video") || 0, 250_000);
+          const throughputMbps = rawThroughputKbps / 1000;
+
+          elBitrateRatio.textContent = `${playbackMbps.toFixed(2)} / ${throughputMbps.toFixed(2)} Mbps`;
+          elBitrateGraphLabel.textContent = `${playbackMbps.toFixed(2)} Mbps`;
+
+          if (vRep && vRep.width) {
+            const fps = vRep.frameRate ? ` @ ${vRep.frameRate} fps` : "";
+            elResFps.textContent = `${vRep.width}x${vRep.height}${fps}`;
+            const kbps = Math.round(vRep.bandwidth / 1000);
+            elRendition.textContent = `${vRep.height}_${kbps}k \u00B7 ${isAutoAbr ? "Auto" : "Manual"}`;
+          }
+
+          const vCodec = vRep && vRep.codecs ? vRep.codecs : "--";
+          const aCodec = aRep && aRep.codecs ? aRep.codecs : "--";
+          elCodec.textContent = `${vCodec} / ${aCodec}`;
+
+          const bufferSec = dashMetrics.getCurrentBufferLevel("video") || 0;
+          elBuffer.textContent = `${bufferSec.toFixed(1)} s`;
+          elBufferGraphLabel.textContent = `${bufferSec.toFixed(1)} s`;
+
+          if (player.isDynamic()) {
+            const liveLat = player.getCurrentLiveLatency() || 0;
+            elLatency.textContent = `${liveLat.toFixed(2)} s (Live)`;
+          } else {
+            elLatency.textContent = "0.0 s (VOD)";
+          }
+
+          if (typeof video.getVideoPlaybackQuality === "function") {
+            const q = video.getVideoPlaybackQuality();
+            const dropped = q.droppedVideoFrames || 0;
+            const total = q.totalVideoFrames || 0;
+            elFramesStalls.textContent = `${dropped} / ${total} \u00B7 ${stallCount} stalls`;
+          }
+
+          playbackHistory.push(playbackMbps);
+          throughputHistory.push(throughputMbps);
+          bufferHistory.push(bufferSec);
+
+          if (playbackHistory.length > historyMax) {
+            playbackHistory.shift();
+            throughputHistory.shift();
+            bufferHistory.shift();
+          }
+
+          drawDualLineChart(bCtx, bitrateCanvas, playbackHistory, throughputHistory);
+          drawSingleLineChart(bufCtx, bufferCanvas, bufferHistory, "#00ff00");
+        }, 1000);
+
+        function drawGrid(ctx, w, h) {
+          ctx.clearRect(0, 0, w, h);
+          ctx.strokeStyle = "#222222";
+          ctx.lineWidth = 1;
+          for (let y = 25; y < h; y += 25) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+        }
+
+        function drawDualLineChart(ctx, canvas, whiteData, greenData) {
+          const w = canvas.width;
+          const h = canvas.height;
+          drawGrid(ctx, w, h);
+          if (whiteData.length < 2) return;
+
+          const maxVal = Math.max(...whiteData, ...greenData, 1) * 1.15;
+
+          function plot(data, color) {
+            ctx.beginPath();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.75;
+            data.forEach((val, i) => {
+              const x = (i / (historyMax - 1)) * w;
+              const y = h - (val / maxVal) * (h - 10) - 5;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          }
+
+          plot(greenData, "#00ff00");
+          plot(whiteData, "#ffffff");
+        }
+
+        function drawSingleLineChart(ctx, canvas, data, color) {
+          const w = canvas.width;
+          const h = canvas.height;
+          drawGrid(ctx, w, h);
+          if (data.length < 2) return;
+
+          const maxVal = Math.max(...data, 15) * 1.15;
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.75;
+          data.forEach((val, i) => {
+            const x = (i / (historyMax - 1)) * w;
+            const y = h - (val / maxVal) * (h - 10) - 5;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+      })();
+
+      // Lightbox logic
+      document.addEventListener("DOMContentLoaded", () => {
+        const lightboxOverlay = document.getElementById("lightboxOverlay");
+        const lightboxImg = document.getElementById("lightboxImg");
+        const lightboxCaption = document.getElementById("lightboxCaption");
+
+        if (!lightboxOverlay || !lightboxImg || !lightboxCaption) return;
+
+        document.querySelectorAll(".float-img").forEach((img) => {
+          img.addEventListener("click", () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            const captionText = img.dataset.caption || img.alt || "";
+            lightboxCaption.textContent = captionText;
+            lightboxCaption.style.display = captionText ? "block" : "none";
+            lightboxOverlay.classList.add("open");
+          });
+        });
+
+        lightboxOverlay.addEventListener("click", (e) => {
+          if (e.target === lightboxOverlay) {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+      });
+    </script>
+    <a href="./index.html" class="back-btn">&larr; Back</a>
+  </body>
+</html>

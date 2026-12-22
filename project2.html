@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0 !important;
+      }
+
+      body {
+        background-color: #000000;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        min-height: 100vh;
+        overflow-x: hidden;
+        padding: 2rem 360px 5rem 2rem; 
+      }
+
+      .wip-gallery {
+        display: flex;
+        flex-direction: row; /* Starts from the left instead of right */
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 2.5rem;
+        width: 100%;
+      }
+
+      .float-img {
+        width: 360px;
+        height: auto;
+        max-height: 280px;
+        display: block;
+        border: 1px solid #ffffff;
+        background: #000000;
+        cursor: pointer;
+        animation: idleSway 6s ease-in-out infinite;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      /* Stagger vertical offsets & sway timing */
+      .float-img:nth-child(2) {
+        margin-top: 55px;
+        animation-delay: -1.8s;
+        animation-duration: 7.4s;
+      }
+
+      .float-img:nth-child(3) {
+        margin-top: 15px;
+        animation-delay: -3.2s;
+        animation-duration: 6.6s;
+      }
+
+      .float-img:nth-child(4) {
+        margin-top: 70px;
+        animation-delay: -0.9s;
+        animation-duration: 7.8s;
+      }
+
+      .float-img:nth-child(5) {
+        margin-top: 25px;
+        animation-delay: -4.1s;
+        animation-duration: 6.2s;
+      }
+
+      .float-img:hover {
+        animation-play-state: paused;
+        transform: scale(1.1);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        z-index: 20;
+      }
+
+      @keyframes idleSway {
+        0%, 100% {
+          transform: translateY(0px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1.5deg);
+        }
+      }
+
+      /* Far-Right Dev Log Container */
+      .dev-log-panel {
+        position: fixed;
+        top: 1.5rem;
+        right: 10rem;
+        bottom: 1.5rem;
+        width: 400px;
+        background: #000000;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        overflow-y: auto;
+        z-index: 50;
+      }
+
+      .dev-log-header {
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+        border-bottom: 1px solid #ffffff;
+        padding-bottom: 0.45rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .dev-log-panel p {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #e5e5e5;
+        margin-bottom: 0.75rem;
+      }
+      .dev-log-panel p:last-child {
+        margin-bottom: 0;
+      }
+
+      .log-text {
+        font-size: 12px;
+        color: #e5e5e5;
+      }
+
+      .lightbox-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.76);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        padding: 2rem;
+        cursor: zoom-out;
+      }
+
+      .lightbox-overlay.open {
+        display: flex;
+      }
+
+      .lightbox-content {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 1.5rem;
+        max-width: 90vw;
+        max-height: 85vh;
+        cursor: default;
+      }
+
+      .lightbox-content img {
+        max-width: 58vw;
+        max-height: 82vh;
+        width: auto;
+        height: auto;
+        border: 1px solid #ffffff;
+        background: #000000;
+        display: block;
+      }
+
+      .lightbox-explanation {
+        width: 300px;
+        max-height: 82vh;
+        overflow-y: auto;
+        background: #000000;
+        padding: 1rem;
+        color: #ffffff;
+      }
+
+      .lightbox-explanation-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #aaaaaa;
+        border-bottom: 1px solid #444444;
+        padding-bottom: 0.4rem;
+        margin-bottom: 0.65rem;
+      }
+
+      .lightbox-explanation p {
+        font-size: 12px;
+        line-height: 1.6;
+        color: #e5e5e5;
+      }
+
+      /* Fixed Back Button (Bottom Left) */
+      .back-btn {
+        position: fixed;
+        bottom: 1.25rem;
+        left: 1.25rem;
+        background: #000000;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        z-index: 100;
+      }
+
+      .back-btn:hover {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      /* Responsive Stacking on Smaller Screens */
+      @media (max-width: 900px) {
+        body {
+          padding: 1.5rem 1.5rem 5rem;
+        }
+        .dev-log-panel {
+          position: static;
+          width: 100%;
+          margin-top: 2.5rem;
+        }
+        .lightbox-content {
+          flex-direction: column;
+          align-items: center;
+        }
+        .lightbox-content img {
+          max-width: 85vw;
+          max-height: 55vh;
+        }
+        .lightbox-explanation {
+          width: 85vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating Images (Flows Right to Left) -->
+    <main class="wip-gallery">
+      <img
+        class="float-img"
+        src="./images/diagram.jpg"
+        alt="Initial prototype"
+        data-title="Circuit Diagram"
+        data-explanation="A quick circuit diagram drawn up in CircuiTikz to get an understanding of what needs to be connected to what before I begin wiring this stuff up into the car.
+        It might not be up to standard, but it helps me get an idea and that's what its for."
+      />
+      <img
+        class="float-img"
+        src="./images/materials.jpg"
+        alt="Early test build"
+        data-title="Materials Gathered (most of them)"
+        data-explanation="Everything was found readily available and cheap online. I had trouble with finding the correct sized threading on the temperature sensor, most of the ones
+        you find on amazon use the American standard for thread sizes and stuff. I bought most of this from China. Thankyou China."
+      />
+      <img
+        class="float-img"
+        src="./images/cluster.jpg"
+        alt="Layout iteration"
+        data-title="Rough Idea of the Gauge Cluster UI"
+        data-explanation="I really like the look of old 80s digital dashboards like the one in the Nissan 300ZX. This is just a rough idea to get the look right and when I get the 
+        temperature gauge working I can start thinking about a tachometer as well."
+      />
+    </main>
+
+    <!-- Far-Right Progress / Dev Log Container -->
+    <aside class="dev-log-panel">
+      <div class="dev-log-header">
+        <span>Notes</span>
+      </div>
+
+      <p>
+        The plan for this dashboard is to display my car's coolant temperature. My car is old and cheap and doesn't even have a tachometer so I wanted to add a coolant temperature gauge 
+        so I can get an idea for how long I need to drive the car around to get it up to operating temperature. 
+      </p>
+      <p>
+        The car also doesn't have an OBD port for reading these kinds of values, hence the pi pico and whatnot. I need to decide how I want to display the dashboard. I will use
+        my old phone, but I can either go the web app route, and connect to the Pi Pico using WiFi, or build a full android app and stuff which seems like a drag I don't want to do that
+        and I don't see the benefits. 
+      </p>
+      <p>
+        So far the idea is to first get the circuit wired up and working on a test bench, then get that into the car which might be the hardest part. I would have to cut the coolant hose
+        and add an adapter with a threaded insert for the temperature sensor. So next steps are source some resistors, assemble the circuit outside the car, and buy some aluminum adapter 
+        with the sensor insert. Then I can start thinking about the UI and wiring it up inside the car and whatever else. 
+      </p>
+      <p>
+        I'll keep adding on to this page, updating with images and whatnot. 
+      </p>
+    </aside>
+
+    <!-- Side-by-Side Lightbox Modal -->
+    <div id="lightboxOverlay" class="lightbox-overlay">
+      <div class="lightbox-content">
+        <img id="lightboxImg" src="" alt="Expanded preview" />
+        <div class="lightbox-explanation">
+          <div id="lightboxTitle" class="lightbox-explanation-title">Details</div>
+          <p id="lightboxText"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="./index.html" class="back-btn">&larr; Back</a>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const lightboxOverlay = document.getElementById("lightboxOverlay");
+        const lightboxImg = document.getElementById("lightboxImg");
+        const lightboxTitle = document.getElementById("lightboxTitle");
+        const lightboxText = document.getElementById("lightboxText");
+
+        if (!lightboxOverlay || !lightboxImg || !lightboxTitle || !lightboxText) return;
+
+        document.querySelectorAll(".float-img").forEach((img) => {
+          img.addEventListener("click", () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            lightboxTitle.textContent = img.dataset.title || img.alt || "Details";
+            lightboxText.innerHTML = img.dataset.explanation || img.alt || "";
+            lightboxOverlay.classList.add("open");
+          });
+        });
+
+        lightboxOverlay.addEventListener("click", (e) => {
+          if (e.target === lightboxOverlay) {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

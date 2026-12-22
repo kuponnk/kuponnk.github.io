@@ -1,0 +1,282 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border-radius: 0 !important;
+      }
+
+      body {
+        background-color: #000000;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 13px;
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1.5rem 5rem;
+      }
+
+      /* Centered Text Container */
+      .about-container {
+        width: 100%;
+        max-width: 560px;
+        background: #000000;
+        padding: 1.75rem;
+        z-index: 10;
+      }
+
+      .about-header {
+        font-size: 14px;
+        font-weight: bold;
+        text-transform: uppercase;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .about-container p {
+        margin-bottom: 1rem;
+        color: #e5e5e5;
+      }
+
+      .about-container p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Shared Floating Gallery Styles */
+      .floating-gallery {
+        position: fixed;
+        top: 2rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2.25rem;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .floating-gallery.left {
+        left: 1.5rem;
+        align-items: flex-start;
+      }
+
+      .floating-gallery.right {
+        right: 1.5rem;
+        align-items: flex-end;
+      }
+
+      .float-img {
+        width: 210px;
+        height: auto;
+        max-height: 320px;
+        display: block;
+        border: 1px solid #ffffff;
+        background: #000000;
+        cursor: pointer;
+        pointer-events: auto;
+        animation: idleSway 6s ease-in-out infinite;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      /* Stagger Left Gallery */
+      .floating-gallery.left .float-img:nth-child(2) {
+        margin-left: 55px;
+        animation-delay: -1.5s;
+        animation-duration: 7.2s;
+      }
+
+      .floating-gallery.left .float-img:nth-child(3) {
+        margin-top: -30px;
+        margin-left: 130px;
+        animation-delay: -3.5s;
+        animation-duration: 6.5s;
+      }
+
+      /* Stagger Right Gallery */
+      .floating-gallery.right .float-img:nth-child(2) {
+        margin-right: 55px;
+        animation-delay: -2s;
+        animation-duration: 7.5s;
+      }
+
+      .floating-gallery.right .float-img:nth-child(3) {
+        margin-top: 15px;
+        margin-right: 20px;
+        animation-delay: -4s;
+        animation-duration: 6.8s;
+      }
+
+      .float-img:hover {
+        animation-play-state: paused;
+        transform: scale(1.12);
+        box-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        z-index: 60;
+      }
+
+      @keyframes idleSway {
+        0%, 100% {
+          transform: translateY(0px) rotate(-1deg);
+        }
+        50% {
+          transform: translateY(-8px) rotate(1.5deg);
+        }
+      }
+
+      /* Fullscreen Lightbox Overlay */
+      .lightbox-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        z-index: 1000;
+        padding: 2rem;
+        cursor: zoom-out;
+      }
+
+      .lightbox-overlay.open {
+        display: flex;
+      }
+
+      .lightbox-overlay img {
+        max-width: 85vw;
+        max-height: 78vh;
+        width: auto;
+        height: auto;
+        border: 1px solid #ffffff;
+        background: #000000;
+        cursor: default;
+      }
+
+      .lightbox-caption {
+        max-width: 85vw;
+        background: #000000;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 12px;
+        padding: 0.5rem 0.85rem;
+        text-align: center;
+        cursor: default;
+      }
+
+      /* Fixed Back Button (Bottom Left) */
+      .back-btn {
+        position: fixed;
+        bottom: 1.25rem;
+        left: 1.25rem;
+        background: #000000;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        font-family: 'Hack', monospace;
+        font-size: 11px;
+        font-weight: bold;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        z-index: 100;
+      }
+
+      .back-btn:hover {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      /* Hide floating images on narrower screens so they don't overlap the center box */
+      @media (max-width: 1150px) {
+        .floating-gallery {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Left Floating Gallery (3 Images) -->
+    <div class="floating-gallery left">
+      <img class="float-img" src="./images/climber.png" alt="Popular manga &quot;Kokou no Hito&quot; (&quot;Solitary Person&quot;)" />
+      <img class="float-img" src="./images/crowbar.jpg" alt="Sonic Excess in Its Purest Form - an album by Crowbar" />
+      <img class="float-img" src="./images/tribe.jpg" alt="&quot;The Low End Theory&quot; - album by Tribe Called Quest" />
+    </div>
+
+    <!-- Centered Text Container -->
+    <main class="about-container">
+      <h1 class="about-header">About</h1>
+      <p>
+        My name is Petr Vereshchaga. I was born in Russia but have been living in Austria for roughly 10 years. I speak Russian and English fluently
+        and German at a B2 level. 
+      </p>
+      <p>
+        I currently study at Alpen-Adria Universität, working toward my Bachelors in Robotics and Artificial Intelligence. I primarily use Java and C#, but 
+        I've taken the time to learn some C and Assembly for reverse engineering. In University I am frequently required to know Python as well. 
+      </p>
+      <p>
+        In my off time I like to game, mainly competitive games but also some rogue likes. I'm also a big car guy, I own an old 1996 Peugeot. 
+        It is objectively a bit of an inconvenience to own. It leaks, it rusts, it's slow, but I love the car nonetheless. The music I listen to 
+        ranges from old school rap, such as a Tribe Called Quest or Big L, to metal and EDM. I'm not especially deep into any of these genres,
+        but I like some songs from a large variety of different genres. 
+      </p>
+      <p>
+        From the projects I have listed, a lot of them are still work in progress, perhaps that is a weakness of mine, that I start other projects
+        without first finishing the ones I started. 
+      </p>
+    </main>
+    <div class="floating-gallery right">
+      <img class="float-img" src="./images/car.jpg" alt="My 1996 Peugeot 106" />
+      <img class="float-img" src="./images/steam.jpg" alt="My Steam page" />
+      <img class="float-img" src="./images/hondasquash.jpg" alt="@masahiko67 on IG" />
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightboxOverlay" class="lightbox-overlay">
+      <img id="lightboxImg" src="" alt="Expanded preview" />
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+
+    <!-- Back Button -->
+    <a href="./index.html" class="back-btn">&larr; Back</a>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const lightboxOverlay = document.getElementById("lightboxOverlay");
+        const lightboxImg = document.getElementById("lightboxImg");
+        const lightboxCaption = document.getElementById("lightboxCaption");
+
+        if (!lightboxOverlay || !lightboxImg || !lightboxCaption) return;
+
+        document.querySelectorAll(".float-img").forEach((img) => {
+          img.addEventListener("click", () => {
+            lightboxImg.src = img.src;
+            lightboxImg.alt = img.alt;
+            const captionText = img.dataset.caption || img.alt || "";
+            lightboxCaption.textContent = captionText;
+            lightboxCaption.style.display = captionText ? "block" : "none";
+            lightboxOverlay.classList.add("open");
+          });
+        });
+
+        lightboxOverlay.addEventListener("click", (e) => {
+          if (e.target === lightboxOverlay) {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            lightboxOverlay.classList.remove("open");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
