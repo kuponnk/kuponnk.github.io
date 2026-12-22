@@ -3,9 +3,9 @@
   if (!container) return;
 
   const bubblesData = [
-    { title: 'Home Router', subtitle: 'OpenWRT, Pi4', url: 'project1.html', baseR: 130, hoverR: 165, anchorY: 0.3, anchorX: 0.5 },
+    { title: 'Home Router', subtitle: 'OpenWRT, Pi4', url: '#', baseR: 130, hoverR: 165, anchorY: 0.3, anchorX: 0.5 },
     { title: 'Digital Coolant Temp Gauge', subtitle: 'RealDash, Pi Pico', url: 'project2.html', baseR: 165, hoverR: 200, anchorY: 0.52, anchorX: 0.45 },
-    { title: 'Smart Lights', subtitle: 'Home Assistant OS, Pi4', url: 'project3.html', baseR: 115, hoverR: 150, anchorY: 0.74, anchorX: 0.55 },
+    { title: 'Smart Lights', subtitle: 'Home Assistant OS, Pi4', url: '#', baseR: 115, hoverR: 150, anchorY: 0.74, anchorX: 0.55 },
     { title: 'Bandwith Dashboard', subtitle: 'DASH, HTTP', url: 'project4.html', baseR: 100, hoverR: 115, anchorY: 0.76, anchorX: 0.3}
   ];
 
